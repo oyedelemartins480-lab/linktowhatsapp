@@ -87,9 +87,9 @@ async function staticFile(req: Request, env: Env): Promise<Response> {
   if (p.endsWith('/')) p += 'index.html';
   else if (!/\.[a-z0-9]+$/i.test(p)) return Response.redirect(`${url.origin}${p}/${url.search}`, 301);
   const type = MIME[p.split('.').pop()!.toLowerCase()]; if (!type) return notFound();
-  const r = await fetch(env.STATIC_BASE + p, { cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit);
+  const r = await fetch(env.STATIC_BASE + p, { cf: { cacheTtl: 60, cacheEverything: true } } as RequestInit);
   if (!r.ok) return notFound();
-  return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } });
+  return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' } });
 }
 
 /* ---------- Public page ---------- */
