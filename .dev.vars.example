@@ -1,0 +1,6 @@
+SESSION_SECRET=change-me-to-a-long-random-string
+# Lets you sign in locally without Google. NEVER set this in production.
+DEV_LOGIN=1
+# Only needed to test real Google sign-in:
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

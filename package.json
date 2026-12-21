@@ -1,0 +1,21 @@
+{
+  "name": "oya",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free pre-chat forms and links for WhatsApp",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "qrcode-generator": "^2.0.4",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}
