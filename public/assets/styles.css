@@ -1,17 +1,18 @@
-/* WA: one calm light theme. Ink buttons, one green accent. System font, no web fonts. */
+/* WA: one calm light theme. Ink buttons, one green accent. Montserrat, self-hosted. */
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/assets/fonts/montserrat-latin-wght-normal.woff2) format("woff2"); }
 :root {
   color-scheme: light;
   --bg: #f6f6f3; --card: #fff; --ink: #0f1115; --muted: #5d636b; --line: #e4e4de; --line-strong: #cfcfc8;
   --wa: #0f7d41; --wa-hover: #0b6835; --wa-tint: #e6f4ec; --danger: #b42318; --danger-tint: #fdeceb;
   --r: 12px; --r-lg: 20px; --tap: 48px;
   --shadow: 0 1px 2px rgba(15,17,21,.04), 0 8px 30px rgba(15,17,21,.07);
-  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, p { margin: 0; } h1, h2, h3 { letter-spacing: -.025em; line-height: 1.1; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { letter-spacing: -.03em; line-height: 1.1; }
 a { color: inherit; } button, input, select, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
 svg { display: block; } [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--wa); outline-offset: 2px; border-radius: 6px; }
@@ -26,7 +27,7 @@ svg { display: block; } [hidden] { display: none !important; }
 .toplink:hover { background: rgba(15,17,21,.06); }
 .hero { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 32px; align-items: center; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1fr 480px; gap: 64px; padding-top: 56px; } }
-.hero h1 { font-size: clamp(36px, 7vw, 60px); font-weight: 800; letter-spacing: -.035em; }
+.hero h1 { font-size: clamp(32px, 6.4vw, 54px); font-weight: 800; letter-spacing: -.035em; }
 .hero h1 em { font-style: normal; color: var(--wa); }
 .lede { font-size: 18px; color: var(--muted); margin-top: 16px; max-width: 34ch; }
 .steps { display: flex; gap: 20px; margin-top: 28px; flex-wrap: wrap; font-size: 14px; color: var(--muted); } .steps b { color: var(--ink); display: block; font-size: 15px; }
