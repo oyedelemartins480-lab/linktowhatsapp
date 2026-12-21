@@ -80,7 +80,7 @@ const cleanSrc = (v: unknown) => clip(v, 20).toLowerCase().replace(/[^a-z0-9_-]/
    Normal deploys use the ASSETS binding (wrangler.toml). When there is no binding (deployed without
    the asset pipeline), files are served from STATIC_BASE, e.g. the public/ folder of the GitHub repo,
    so a `git push` updates the live site. */
-const MIME: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', json: 'application/json' };
+const MIME: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', json: 'application/json', png: 'image/png', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8' };
 async function staticFile(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url); let p = url.pathname;
   if (!env.STATIC_BASE || p.includes('..') || p.includes('//')) return notFound();
