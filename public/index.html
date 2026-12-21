@@ -1,59 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WA: a WhatsApp link that asks the right questions first</title>
-<meta name="description" content="Free WhatsApp link with a form. Visitors answer your questions, then land in WhatsApp with their details already typed. No signup needed.">
-<meta name="theme-color" content="#0b7a5e">
-<meta property="og:title" content="WA: a WhatsApp link that asks the right questions first">
-<meta property="og:description" content="Stop getting “hi” messages. Visitors fill a short form, then WhatsApp opens with everything typed.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WA: a short link to your WhatsApp</title>
+<meta name="description" content="Make a free short link that opens a WhatsApp chat with you. Optionally ask a few questions first.">
+<meta property="og:title" content="WA: a short link to your WhatsApp"><meta property="og:description" content="Free short links that open WhatsApp, with optional questions.">
+<meta name="theme-color" content="#f6f6f3"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-<a class="sr" href="#make">Skip to the link maker</a>
-<header class="topbar"><div class="container">
-  <a class="logo" href="/" aria-label="WA home"><span id="logo"></span>WA</a>
-  <nav class="row gap-2"><a class="btn btn--ghost btn--sm" href="/app/">Sign in</a><a class="btn btn--sm" href="#make">Make a link</a></nav>
-</div></header>
+<header class="top"><a class="brand" href="/"><span id="logo"></span>WA</a><a class="toplink" href="/app/">Sign in</a></header>
 <main>
-  <section class="hero"><div class="container hero-grid">
-    <div class="stack gap-6">
-      <span class="eyebrow">Free. No signup to start.</span>
-      <h1>Stop getting “hi”. Get <em>who, where and what</em>.</h1>
-      <p class="lead">Share one link. People answer your questions first, then WhatsApp opens with their message already typed. They just tap Send.</p>
-      <div class="row gap-3 wrap"><a class="btn btn--lg" href="#make">Make my link</a><a class="btn btn--lg btn--secondary" href="#how">See how it works</a></div>
-      <p class="hint">Works with any WhatsApp number. Nothing to install.</p>
+  <section class="hero">
+    <div>
+      <h1>A short link to <em>your WhatsApp.</em></h1>
+      <p class="lede">Enter your number. Get a link you can put anywhere. It opens a chat with you.</p>
+      <div class="steps"><div><b>Free</b>No sign-up</div><div><b>Short</b>Easy to share</div><div><b>Optional</b>Questions first</div></div>
     </div>
-    <div class="compare" id="compare" aria-label="Before and after"></div>
-  </div></section>
-
-  <section class="section" id="make"><div class="container">
-    <div class="section-head"><h2>Make your link in a minute</h2><p class="muted">Pick a starting point, edit the questions, copy the link. Everything lives inside the link itself, so there is nothing to sign up for.</p></div>
-    <div class="gen" id="gen"></div>
-  </div></section>
-
-  <section class="section" id="how" style="background:var(--surface-2)"><div class="container">
-    <div class="section-head"><h2>How it works</h2></div>
-    <div class="steps">
-      <div class="card step"><div class="stack gap-2"><b>You set the questions</b><span class="muted">Name, area, what they need. Up to 8 questions, or use a template.</span></div></div>
-      <div class="card step"><div class="stack gap-2"><b>They fill the form</b><span class="muted">One short page, made for phones. Required answers are checked before they go on.</span></div></div>
-      <div class="card step"><div class="stack gap-2"><b>WhatsApp opens, typed</b><span class="muted">Their answers are in the message box. They tap Send, you get a message with details.</span></div></div>
-    </div>
-  </div></section>
-
-  <section class="section"><div class="container">
-    <div class="section-head"><h2>Made for how Nigerians sell and organise</h2></div>
-    <div class="persona-grid" id="personas"></div>
-  </div></section>
-
-  <section class="section" style="background:var(--surface-2)"><div class="container">
-    <div class="section-head"><h2>Honest answers</h2></div>
-    <div class="faq" id="faq"></div>
-  </div></section>
+    <div class="card" id="maker" aria-live="polite"></div>
+  </section>
 </main>
-<footer class="footer"><div class="container row between wrap gap-4"><span>WA is free to use. Not affiliated with WhatsApp or Meta.</span><span class="row gap-4"><a href="/app/">Sign in</a><a href="#make">Make a link</a></span></div></footer>
+<footer class="foot"><span>WA is free. Not affiliated with WhatsApp or Meta.</span><span>We never see your chats. Never ask for passwords, PINs or card details.</span></footer>
 <script type="module" src="/assets/landing.js"></script>
 </body>
 </html>

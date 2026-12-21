@@ -1,4 +1,4 @@
-import { normalizeNumber, checkSlug, forbiddenLabel, MAX_FIELDS, ACCENTS } from '../public/assets/common.js';
+import { normalizeNumber, checkSlug, forbiddenLabel, MAX_FIELDS, ACCENTS } from '../public/assets/shared.js';
 
 interface Env { DB: D1Database; ASSETS?: Fetcher; STATIC_BASE?: string; APP_NAME: string; SESSION_SECRET: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string; DEV_LOGIN?: string; }
 type Cfg = { title: string; description: string; number: string; intro: string; fields: any[]; settings: { accent: string; tagSource: boolean; saveResponses: boolean; closeDate: string } };
@@ -49,8 +49,9 @@ const ip = (req: Request) => req.headers.get('cf-connecting-ip') || 'local';
 const TYPES = ['text', 'long', 'select', 'choice', 'number'];
 const clip = (v: unknown, n: number) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 function sanitizeCfg(b: any): { cfg?: Cfg; error?: string } {
-  const title = clip(b?.title, 60); if (!title) return { error: 'Add a page title' };
+  const title = clip(b?.title, 60) || 'Chat on WhatsApp';
   const num = normalizeNumber(b?.number); if (!num.valid) return { error: num.error || 'Check the WhatsApp number' };
+  if (b?.fields == null) b = { ...b, fields: [] };
   if (!Array.isArray(b?.fields)) return { error: 'Questions are missing' };
   if (b.fields.length > MAX_FIELDS) return { error: `Use ${MAX_FIELDS} questions or fewer` };
   const fields: any[] = []; const seen = new Set<string>();
@@ -65,7 +66,7 @@ function sanitizeCfg(b: any): { cfg?: Cfg; error?: string } {
   }
   const s = b?.settings || {};
   const closeDate = /^\d{4}-\d{2}-\d{2}$/.test(s.closeDate || '') ? s.closeDate : '';
-  return { cfg: { title, description: clip(b?.description, 200), number: num.digits, intro: clip(b?.intro, 200), fields,
+  return { cfg: { title, description: clip(b?.description, 200), number: num.digits!, intro: clip(b?.intro, 200), fields,
     settings: { accent: ACCENTS.some((a: string[]) => a[0] === s.accent) ? s.accent : ACCENTS[0][0], tagSource: !!s.tagSource, saveResponses: !!s.saveResponses, closeDate } } };
 }
 const rowToCfg = (r: any): Cfg => ({ title: r.title, description: r.description || '', number: r.number, intro: r.message_intro || '', fields: JSON.parse(r.fields_json), settings: JSON.parse(r.settings_json) });
@@ -96,12 +97,12 @@ function page(cfg: Cfg, slug: string, status: string) {
   const safe = JSON.stringify({ ...cfg, slug, ownerName: cfg.title }).replace(/</g, '\\u003c');
   const title = esc(cfg.title); const desc = esc(cfg.description || 'Answer a few quick questions, then continue on WhatsApp.');
   const body = status === 'disabled'
-    ? `<div class="formwrap stack gap-4"><div class="notice"><span>This link has been turned off.</span></div><a class="btn btn--secondary" href="/">Make my own link</a></div>`
-    : `<div class="formwrap stack gap-6" aria-busy="true"><div class="skeleton" style="height:72px;width:72px;border-radius:50%"></div><div class="skeleton" style="height:36px"></div><div class="skeleton" style="height:56px"></div><div class="skeleton" style="height:56px"></div><noscript><p>This page needs JavaScript to open WhatsApp.</p></noscript></div>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${title}</title><meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta name="theme-color" content="${esc(cfg.settings.accent)}"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css"></head><body><div id="root" class="formpage">${body}</div>${status === 'disabled' ? '' : `<script type="application/json" id="cfg">${safe}</script><script type="module" src="/assets/form.js"></script>`}</body></html>`;
+    ? `<div class="vis"><div class="card stack gap-4"><h1>This link is turned off</h1><p class="muted">The owner has paused it.</p><a class="btn btn--line" href="/">Make my own link</a></div></div>`
+    : `<div class="vis"><div class="card"><div class="spin" role="status" aria-label="Loading"></div><noscript><p>This page needs JavaScript to open WhatsApp.</p></noscript></div></div>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${title}</title><meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta name="theme-color" content="${esc(cfg.settings.accent)}"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css"></head><body><div id="root">${body}</div>${status === 'disabled' ? '' : `<script type="application/json" id="cfg">${safe}</script><script type="module" src="/assets/form.js"></script>`}</body></html>`;
 }
 function notFound(msg = 'This link does not exist') {
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found</title><link rel="stylesheet" href="/assets/styles.css"></head><body><div class="formpage"><div class="formwrap stack gap-4"><h1>Link not found</h1><p class="muted">${esc(msg)}. Check the spelling, or ask the person who sent it.</p><a class="btn" href="/">Make my own link</a></div></div></body></html>`, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found</title><link rel="stylesheet" href="/assets/styles.css"></head><body><div class="vis"><div class="card stack gap-4"><h1>Link not found</h1><p class="muted">${esc(msg)}. Check the spelling, or ask the person who sent it.</p><a class="btn" href="/">Make my own link</a></div></div></body></html>`, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
 /* ---------- Auth ---------- */
@@ -162,6 +163,20 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
     const f = await env.DB.prepare('SELECT id FROM forms WHERE slug = ?').bind(slug).first<{ id: string }>();
     if (f) await env.DB.prepare("INSERT INTO reports (id, form_id, slug, reason, created_at, status) VALUES (?, ?, ?, ?, ?, 'open')").bind(rid(), f.id, slug, clip(b?.reason, 100), nowSec()).run();
     return json({ ok: true });
+  }
+  if (path === '/api/quick' && m === 'POST') {
+    if (limited('quick:' + ip(req), 10, 3600)) return err(429, 'Too many links from this connection. Try again later.');
+    const b = await req.json<any>().catch(() => null); const { cfg, error } = sanitizeCfg(b); if (!cfg) return err(400, error!);
+    await env.DB.prepare("INSERT OR IGNORE INTO users (id, google_sub, email, name, created_at) VALUES ('anon', 'anon', '', 'Anonymous', ?)").bind(nowSec()).run();
+    const AL = 'abcdefghjkmnpqrstuvwxyz23456789';
+    for (let i = 0; i < 5; i++) {
+      const bytes = crypto.getRandomValues(new Uint8Array(6)); const slug = Array.from(bytes, (x) => AL[x % AL.length]).join('');
+      if (await env.DB.prepare('SELECT 1 FROM forms WHERE slug = ?').bind(slug).first()) continue;
+      const id = rid(), t = nowSec();
+      await env.DB.prepare("INSERT INTO forms (id, owner_id, slug, title, description, number, fields_json, message_intro, settings_json, status, created_at, updated_at) VALUES (?, 'anon', ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)").bind(id, slug, cfg.title, cfg.description, cfg.number, JSON.stringify(cfg.fields), cfg.intro, JSON.stringify(cfg.settings), t, t).run();
+      return json({ slug }, 201);
+    }
+    return err(500, 'Could not make a link. Try again.');
   }
   if (path === '/api/slug-check') { const s = (url.searchParams.get('slug') || '').toLowerCase(); const p = await slugProblem(env, s, url.searchParams.get('id') || undefined); return json({ ok: !p, error: p }); }
   if (path === '/api/me') { const u = await getUser(req, env); return u ? json({ user: u, devLogin: env.DEV_LOGIN === '1' }) : json({ user: null, devLogin: env.DEV_LOGIN === '1', google: !!env.GOOGLE_CLIENT_ID }, 401); }
@@ -241,6 +256,13 @@ export default {
       if (checkSlug(slug)) return notFound();
       const row = await env.DB.prepare('SELECT * FROM forms WHERE slug = ?').bind(slug).first<any>();
       if (!row) return notFound();
+      if (row.status === 'active') {
+        const cfg0 = rowToCfg(row);
+        if (!cfg0.fields.length) {
+          ctx.waitUntil(upsertCount(env, row.id, clip(url.searchParams.get('src'), 20).toLowerCase().replace(/[^a-z0-9_-]/g, ''), 'wa'));
+          return new Response(null, { status: 302, headers: { location: `https://wa.me/${cfg0.number}${cfg0.intro ? '?text=' + encodeURIComponent(cfg0.intro) : ''}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+        }
+      }
       if (row.status === 'active' && Math.random() < 0.1) ctx.waitUntil(upsertCount(env, row.id, '', 'view', 10));
       return new Response(page(rowToCfg(row), slug, row.status), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" } });
     } catch (e) {
