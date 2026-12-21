@@ -10,8 +10,8 @@ binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "oya"
-database_id = "REPLACE_WITH_YOUR_D1_ID"   # npx wrangler d1 create oya
+database_name = "wa-link"
+database_id = "e8ecdb9f-9e46-42bc-9694-aaf90924136d"   # npx wrangler d1 create oya
 migrations_dir = "migrations"
 
 [vars]
