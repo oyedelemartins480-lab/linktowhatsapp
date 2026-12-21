@@ -1,6 +1,6 @@
 import { normalizeNumber, checkSlug, forbiddenLabel, MAX_FIELDS, ACCENTS } from '../public/assets/common.js';
 
-interface Env { DB: D1Database; ASSETS: Fetcher; APP_NAME: string; SESSION_SECRET: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string; DEV_LOGIN?: string; }
+interface Env { DB: D1Database; ASSETS?: Fetcher; STATIC_BASE?: string; APP_NAME: string; SESSION_SECRET: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string; DEV_LOGIN?: string; }
 type Cfg = { title: string; description: string; number: string; intro: string; fields: any[]; settings: { accent: string; tagSource: boolean; saveResponses: boolean; closeDate: string } };
 
 const enc = new TextEncoder();
@@ -74,6 +74,22 @@ const rowToCfg = (r: any): Cfg => ({ title: r.title, description: r.description 
 const upsertCount = (env: Env, formId: string, src: string, kind: 'view' | 'wa', n = 1) =>
   env.DB.prepare('INSERT INTO counts (form_id, day, src, kind, n) VALUES (?, ?, ?, ?, ?) ON CONFLICT(form_id, day, src, kind) DO UPDATE SET n = n + excluded.n').bind(formId, today(), src, kind, n).run();
 const cleanSrc = (v: unknown) => clip(v, 20).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+/* ---------- Static files ----------
+   Normal deploys use the ASSETS binding (wrangler.toml). When there is no binding (deployed without
+   the asset pipeline), files are served from STATIC_BASE, e.g. the public/ folder of the GitHub repo,
+   so a `git push` updates the live site. */
+const MIME: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', json: 'application/json' };
+async function staticFile(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url); let p = url.pathname;
+  if (!env.STATIC_BASE || p.includes('..') || p.includes('//')) return notFound();
+  if (p.endsWith('/')) p += 'index.html';
+  else if (!/\.[a-z0-9]+$/i.test(p)) return Response.redirect(`${url.origin}${p}/${url.search}`, 301);
+  const type = MIME[p.split('.').pop()!.toLowerCase()]; if (!type) return notFound();
+  const r = await fetch(env.STATIC_BASE + p, { cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit);
+  if (!r.ok) return notFound();
+  return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } });
+}
 
 /* ---------- Public page ---------- */
 function page(cfg: Cfg, slug: string, status: string) {
@@ -221,7 +237,7 @@ export default {
       if (path === '/auth/callback') return oauthCallback(req, env, url);
       if (path.startsWith('/api/')) return await api(req, env, url, ctx);
       const slug = decodeURIComponent(path.slice(1)).toLowerCase();
-      if (!slug || slug.includes('/') || slug.includes('.') || RESERVED.has(slug)) return env.ASSETS.fetch(req);
+      if (!slug || slug.includes('/') || slug.includes('.') || RESERVED.has(slug)) return env.ASSETS ? env.ASSETS.fetch(req) : staticFile(req, env);
       if (checkSlug(slug)) return notFound();
       const row = await env.DB.prepare('SELECT * FROM forms WHERE slug = ?').bind(slug).first<any>();
       if (!row) return notFound();
