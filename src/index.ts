@@ -1,6 +1,6 @@
 import { normalizeNumber, checkSlug, forbiddenLabel, MAX_FIELDS, ACCENTS } from '../public/assets/shared.js';
 
-interface Env { DB: D1Database; ASSETS?: Fetcher; STATIC_BASE?: string; APP_NAME: string; SESSION_SECRET: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string; DEV_LOGIN?: string; }
+interface Env { DB: D1Database; ASSETS?: Fetcher; STATIC_BASE?: string; APP_NAME: string; SESSION_SECRET: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string; DEV_LOGIN?: string; ADMIN_EMAILS?: string; }
 type Cfg = { title: string; description: string; number: string; intro: string; fields: any[]; settings: { accent: string; tagSource: boolean; saveResponses: boolean; closeDate: string; style?: string } };
 
 const enc = new TextEncoder();
@@ -130,7 +130,7 @@ async function upsertUser(env: Env, sub: string, email: string, name: string) {
 }
 
 /* ---------- API ---------- */
-const RESERVED = new Set(['app', 'api', 'i', 'assets', 'auth', 'favicon.svg', 'robots.txt']);
+const RESERVED = new Set(['app', 'admin', 'api', 'i', 'assets', 'auth', 'favicon.svg', 'robots.txt']);
 async function slugProblem(env: Env, slug: string, ownId?: string) {
   const p = checkSlug(slug); if (p) return p;
   const r = await env.DB.prepare('SELECT id FROM forms WHERE slug = ?').bind(slug).first<{ id: string }>();
@@ -188,6 +188,24 @@ async function api(req: Request, env: Env, url: URL, ctx: ExecutionContext): Pro
 
   const user = await getUser(req, env); if (!user) return err(401, 'Sign in to continue');
   const own = (id: string) => env.DB.prepare('SELECT * FROM forms WHERE id = ? AND owner_id = ?').bind(id, user.id).first<any>();
+
+  if (path === '/api/admin/stats' && m === 'GET') {
+    const admins = (env.ADMIN_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+    if (!user.email || !admins.includes(user.email.toLowerCase())) return err(403, 'This page is private');
+    const since = new Date(Date.now() - 29 * DAY * 1000).toISOString().slice(0, 10); const sinceSec = nowSec() - 29 * DAY;
+    const q = (sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b);
+    const [totals, users, answers, daily, links, signups, top, recent] = await env.DB.batch([
+      q("SELECT COUNT(*) total, COALESCE(SUM(owner_id='anon'),0) anon, COALESCE(SUM(status='active'),0) active, COALESCE(SUM(json_array_length(fields_json)>0),0) withq FROM forms"),
+      q("SELECT COUNT(*) n FROM users WHERE id != 'anon'"),
+      q('SELECT COUNT(*) n FROM responses'),
+      q('SELECT day, kind, SUM(n) n FROM counts WHERE day >= ? GROUP BY day, kind', since),
+      q("SELECT date(created_at, 'unixepoch') d, COUNT(*) n FROM forms WHERE created_at >= ? GROUP BY d", sinceSec),
+      q("SELECT date(created_at, 'unixepoch') d, COUNT(*) n FROM users WHERE id != 'anon' AND created_at >= ? GROUP BY d", sinceSec),
+      q("SELECT f.slug, f.title, f.owner_id = 'anon' anon, f.created_at, COALESCE(SUM(CASE WHEN c.kind = 'wa' THEN c.n END), 0) opens, COALESCE(SUM(CASE WHEN c.kind = 'view' THEN c.n END), 0) views FROM forms f LEFT JOIN counts c ON c.form_id = f.id AND c.day >= ? GROUP BY f.id ORDER BY opens DESC, views DESC, f.created_at DESC LIMIT 10", since),
+      q("SELECT name, email, created_at FROM users WHERE id != 'anon' ORDER BY created_at DESC LIMIT 10"),
+    ]);
+    return json({ since, totals: totals.results[0], users: (users.results[0] as any).n, answers: (answers.results[0] as any).n, daily: daily.results, links: links.results, signups: signups.results, top: top.results, recent: recent.results });
+  }
 
   if (path === '/api/forms' && m === 'GET') {
     const rows = (await env.DB.prepare(`SELECT f.id, f.slug, f.title, f.status, f.updated_at,

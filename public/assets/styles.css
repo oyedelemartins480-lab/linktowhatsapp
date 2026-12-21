@@ -121,3 +121,9 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; } th, td { text
 .send { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 0; background: var(--wa); display: grid; place-items: center; } .send svg { width: 22px; height: 22px; fill: #fff; } .send:active { transform: scale(.94); }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; } .chipbtn { min-height: 44px; padding: 8px 18px; border-radius: 99px; border: 1.5px solid var(--wa); background: #fff; color: var(--wa); font-weight: 600; } .chipbtn:hover { background: var(--wa-tint); }
 
+
+/* Admin */
+.stats.s4 { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) { .stats.s4 { grid-template-columns: repeat(4, 1fr); } }
+.grid2 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
