@@ -59,7 +59,8 @@ function startChat() {
     const go = () => { const v = box.value.trim(); if (!v && f.required) { err.textContent = 'This one is needed.'; err.hidden = false; box.focus(); return; } answer(f, v, v || '(skipped)'); };
     box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
     if (long) box.addEventListener('input', () => { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 120) + 'px'; });
-    dock.append(err, h('div', { class: 'composer' }, box, h('button', { class: 'send', type: 'button', 'aria-label': 'Send', onClick: go, html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2z"/></svg>' })), skip ? h('div', { class: 'opts' }, skip) : null);
+    dock.append(err, h('div', { class: 'composer' }, box, h('button', { class: 'send', type: 'button', 'aria-label': 'Send', onClick: go, html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2z"/></svg>' })));
+    if (skip) dock.append(h('div', { class: 'opts' }, skip));
     box.focus({ preventScroll: true });
   }
   function back() {

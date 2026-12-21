@@ -80,7 +80,7 @@ export function resultCard(url, { onAgain, extra } = {}) {
 }
 
 /* The link editor. One component for the landing page and the dashboard. */
-const TYPES = [['text', 'Short answer'], ['long', 'Long answer'], ['select', 'Pick one']];
+const TYPES = [['text', 'Short'], ['long', 'Long'], ['select', 'Pick one']];
 const SUGGEST = [['Name', 'text', true], ['Location', 'text', false], ['What do you need?', 'long', false]];
 export function mountEditor(root, { initial = CLEAN, full = false, submitLabel = 'Create link', onSubmit }) {
   let fields = initial.fields.map((f) => ({ ...f, type: f.type === 'choice' || f.type === 'select' ? 'select' : f.type === 'number' ? 'text' : f.type }));
