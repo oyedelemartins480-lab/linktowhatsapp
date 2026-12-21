@@ -21,7 +21,7 @@ const P = {
 };
 export const icon = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = P[n] || ''; return s; };
 export const PHONE = 'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z';
-export const logo = () => h('span', { html: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f7d41"/><path fill="#fff" transform="translate(5.2 5.2) scale(.9)" d="${PHONE}"/></svg>` }).firstChild;
+export const logo = () => h('span', { html: `<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0f7d41"/><path fill="#fff" d="M256 96c-88.4 0-160 71.6-160 160 0 28.2 7.3 54.7 20.1 77.7L96 416l84.9-19.5C203 408.7 228.7 416 256 416c88.4 0 160-71.6 160-160S344.4 96 256 96z"/><path fill="#0f7d41" transform="translate(160 160) scale(8)" d="${PHONE}"/></svg>` }).firstChild;
 export function toast(msg) {
   let box = $('.toasts'); if (!box) { box = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' }); document.body.append(box); }
   const t = h('div', { class: 'toast' }, msg); box.append(t); setTimeout(() => t.remove(), 2400);
