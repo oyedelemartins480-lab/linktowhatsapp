@@ -1,4 +1,4 @@
-# Oya: free WhatsApp link + form
+# WA: free WhatsApp link + form
 
 Share one link. Visitors answer your questions, then WhatsApp opens with their message typed. They tap Send.
 Runs on the Cloudflare free plan (Worker + static assets + D1). No build step.
@@ -16,7 +16,7 @@ Open `/` for the landing page and instant-link maker, `/app/` for the dashboard.
 ## Deploy
 ```bash
 npx wrangler login
-npx wrangler d1 create oya            # paste the database_id into wrangler.toml
+npx wrangler d1 create wa-link            # paste the database_id into wrangler.toml
 npm run db:remote
 npx wrangler secret put SESSION_SECRET        # any long random string
 npx wrangler secret put GOOGLE_CLIENT_ID      # Google Cloud > OAuth client (Web)
@@ -38,7 +38,7 @@ Blocked question labels (password, PIN, OTP, BVN, NIN, card, CVV), reserved link
 Workers 100k requests/day; D1 5M reads and 100k writes/day, 5 GB. One visit is about 2 Worker requests, so roughly 50k visits a day. Instant links cost nothing after the page loads.
 
 ## Before you launch
-- "Oya" is a placeholder name. Check the domain and trademark, then search-and-replace it.
+- "WA" is a placeholder name. Check the domain and trademark, then search-and-replace it.
 - Add a privacy page and a short terms page. This is not legal advice.
 - `public/assets/qrcode.js` is MIT licensed (Kazuhiko Arase). Keep its header.
 - Add Cloudflare Turnstile to `/api/click` if you see abuse. The in-memory rate limit is per instance.

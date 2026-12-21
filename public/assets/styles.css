@@ -1,4 +1,4 @@
-/* Oya design system. Mobile-first (design at 360px), tokens only, no web fonts. */
+/* WA design system. Mobile-first (design at 360px), tokens only, no web fonts. */
 :root {
   color-scheme: light dark;
   --bg: #f6f8f5; --surface: #ffffff; --surface-2: #eef2ee; --border: #dfe5df; --border-strong: #c9d2cb;

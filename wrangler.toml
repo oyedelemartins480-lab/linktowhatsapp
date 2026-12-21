@@ -1,4 +1,4 @@
-name = "oya"
+name = "wa-link"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 
@@ -15,7 +15,7 @@ database_id = "REPLACE_WITH_YOUR_D1_ID"   # npx wrangler d1 create oya
 migrations_dir = "migrations"
 
 [vars]
-APP_NAME = "Oya"
+APP_NAME = "WA"
 
 # Daily cleanup of saved responses older than 90 days.
 [triggers]

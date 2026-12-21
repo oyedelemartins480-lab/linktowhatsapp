@@ -1,4 +1,4 @@
--- Oya schema. Counts are one upserted row per form/day/source/kind,
+-- WA schema. Counts are one upserted row per form/day/source/kind,
 -- so storage and reads stay tiny on the free tier.
 CREATE TABLE users (
   id          TEXT PRIMARY KEY,

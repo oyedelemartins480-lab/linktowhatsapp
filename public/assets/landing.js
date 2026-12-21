@@ -7,17 +7,17 @@ $('#logo').innerHTML = LOGO;
 // Before / after
 $('#compare').append(
   h('div', { class: 'stack gap-2' }, Chat(h('span', { class: 'chat-label' }, 'Before'), Bubble('hi', 'in'), Bubble('Hello. How much?', 'in', 'bubble--dim'))),
-  h('div', { class: 'stack gap-2' }, Chat(h('span', { class: 'chat-label' }, 'With Oya'), Bubble('Hello! I would like to place an order.\n\n*Full name:* Tola Ade\n*Delivery area:* Lekki\n*What would you like to order?* 2 red wigs, 14 inch', 'in'))));
+  h('div', { class: 'stack gap-2' }, Chat(h('span', { class: 'chat-label' }, 'With WA'), Bubble('Hello! I would like to place an order.\n\n*Full name:* Tola Ade\n*Delivery area:* Lekki\n*What would you like to order?* 2 red wigs, 14 inch', 'in'))));
 
 // Personas + FAQ
 const P = [['Social sellers', 'Put one link in your Instagram bio. Orders arrive with the name, item and area already filled.'], ['Class reps and clubs', 'Collect name, matric number and level without a paid form tool. Share the link in the group.'], ['Service businesses', 'Bookings, quotes and enquiries land with the date, the job and the location.']];
 $('#personas').append(...P.map(([t, d]) => h('div', { class: 'card stack gap-2' }, h('b', {}, t), h('span', { class: 'muted' }, d))));
 const Q = [
-  ['Does Oya send the message for me?', 'No. WhatsApp never lets a link send for someone. It opens the chat with the message typed, and the visitor taps Send. We tell them this on the last screen.'],
+  ['Does WA send the message for me?', 'No. WhatsApp never lets a link send for someone. It opens the chat with the message typed, and the visitor taps Send. We tell them this on the last screen.'],
   ['Do you see my customers’ answers?', 'Instant links store nothing. Your settings live in the link itself. With an account you can choose to keep answers for 90 days, and visitors are told when you do.'],
   ['Is it really free?', 'Yes. It runs on free infrastructure, with no ads and no watermark.'],
   ['What can I not ask for?', 'Passwords, PINs, OTPs, BVN, NIN or card details. The maker blocks these to protect your visitors.'],
-  ['Can I get a short name like oya.link/ada?', 'Yes, with a free account. Instant links are longer because they carry your settings.'],
+  ['Can I get a short name like wa.wmars.live/ada?', 'Yes, with a free account. Instant links are longer because they carry your settings.'],
 ];
 $('#faq').append(...Q.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, a))));
 

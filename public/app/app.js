@@ -39,7 +39,7 @@ const go = (hash) => { location.hash = hash; };
 function shell(active, ...content) {
   const link = (href, label, ic, cur, extra = '') => h('a', { href, 'aria-current': cur ? 'page' : null, class: extra }, extra === 'create' ? h('span', { class: 'pill' }, icon(ic)) : icon(ic), h('span', {}, label));
   const sidebar = h('aside', { class: 'sidebar' },
-    h('a', { class: 'logo', href: '#/' }, h('span', { html: LOGO }).firstChild, 'Oya'),
+    h('a', { class: 'logo', href: '#/' }, h('span', { html: LOGO }).firstChild, 'WA'),
     h('nav', { 'aria-label': 'Main' }, link('#/', 'My links', 'list', active === 'links'), link('#/new', 'New link', 'plus', active === 'new'), link('#/account', 'Account', 'user', active === 'account')),
     h('div', { class: 'grow' }),
     h('div', { class: 'hint' }, state.demo ? 'Preview mode' : state.user?.email));
@@ -80,7 +80,7 @@ async function viewLinks() {
   shell('links', head('My links', h('span', { class: 'desktop-only' }, newBtn)),
     h('div', { class: 'link-grid' }, forms.map((f) => h('a', { class: 'card link-card', href: `#/link/${f.id}`, style: 'text-decoration:none;color:inherit' },
       h('div', { class: 'row between gap-3' }, h('b', { style: 'font-size:18px' }, f.title), f.status === 'disabled' ? h('span', { class: 'badge' }, 'Off') : h('span', { class: 'badge badge--ok' }, 'Live')),
-      h('div', { class: 'hint', style: 'overflow:hidden;text-overflow:ellipsis' }, state.demo ? 'oya.link/' + f.slug : `${location.host}/${f.slug}`),
+      h('div', { class: 'hint', style: 'overflow:hidden;text-overflow:ellipsis' }, state.demo ? 'wa.wmars.live/' + f.slug : `${location.host}/${f.slug}`),
       h('div', { class: 'meta num' }, h('span', {}, `${f.wa30 || 0} opened WhatsApp`), h('span', {}, 'last 30 days'))))));
 }
 
@@ -127,7 +127,7 @@ async function viewEditor(id) {
       field('title', 'Page title', title), field('description', 'Short description (optional)', desc, 'Shown under the title.'),
       field('number', 'WhatsApp number', num, 'Where the chats should land.'),
       h('div', { class: 'field' + (errs.slug ? ' has-error' : ''), 'data-k': 'slug' }, h('label', { for: 'e-slug' }, 'Link name'),
-        h('div', { class: 'input-group' }, h('span', { class: 'prefix' }, state.demo ? 'oya.link/' : location.host + '/'), slug), h('div', { class: 'error', role: 'alert', hidden: !errs.slug }, errs.slug ? [icon('alert'), h('span', {}, errs.slug)] : null), slugNote,
+        h('div', { class: 'input-group' }, h('span', { class: 'prefix' }, state.demo ? 'wa.wmars.live/' : location.host + '/'), slug), h('div', { class: 'error', role: 'alert', hidden: !errs.slug }, errs.slug ? [icon('alert'), h('span', {}, errs.slug)] : null), slugNote,
         h('p', { class: 'hint' }, 'Letters, numbers and hyphens. You can change it later, but old links will stop working.')));
   }
   function paneQuestions() { return h('div', { class: 'stack gap-4' }, h('div', { class: 'stack gap-2' }, h('h2', { style: 'font-size:20px' }, 'What should people tell you?'), h('p', { class: 'muted' }, 'Tap a question to edit it. Passwords, PINs, OTPs, BVN, NIN and card numbers are not allowed.')), questionEditor(cfg, touch),

@@ -316,7 +316,7 @@ export function mountVisitor(root, cfg, opts = {}) {
     h('h1', {}, cfg.title || 'Chat with me'),
     cfg.description ? h('p', { class: 'muted' }, cfg.description) : null);
   const show = (view) => { clear(inner); inner.append(head, view); if (!opts.preview && !opts.hideFooter) inner.append(footer()); if (!opts.preview) window.scrollTo({ top: 0 }); };
-  const footer = () => h('div', { class: 'made' }, 'Made with ', h('a', { href: '/' }, 'Oya'), opts.reportSlug ? [' · ', h('a', { href: '#report', onClick: (e) => { e.preventDefault(); openReport(opts.reportSlug); } }, 'Report this link')] : null);
+  const footer = () => h('div', { class: 'made' }, 'Made with ', h('a', { href: '/' }, 'WA'), opts.reportSlug ? [' · ', h('a', { href: '#report', onClick: (e) => { e.preventDefault(); openReport(opts.reportSlug); } }, 'Report this link')] : null);
   if (closed) { show(h('div', { class: 'notice' }, icon('alert'), h('span', {}, 'This link is closed. Message the owner another way if you still need to reach them.'))); return; }
   const showForm = () => {
     const form = renderForm(cfg, {
