@@ -1,7 +1,7 @@
 import { normalizeNumber, checkSlug, forbiddenLabel, MAX_FIELDS, ACCENTS } from '../public/assets/shared.js';
 
 interface Env { DB: D1Database; ASSETS?: Fetcher; STATIC_BASE?: string; APP_NAME: string; SESSION_SECRET: string; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string; DEV_LOGIN?: string; }
-type Cfg = { title: string; description: string; number: string; intro: string; fields: any[]; settings: { accent: string; tagSource: boolean; saveResponses: boolean; closeDate: string } };
+type Cfg = { title: string; description: string; number: string; intro: string; fields: any[]; settings: { accent: string; tagSource: boolean; saveResponses: boolean; closeDate: string; style?: string } };
 
 const enc = new TextEncoder();
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
@@ -67,7 +67,7 @@ function sanitizeCfg(b: any): { cfg?: Cfg; error?: string } {
   const s = b?.settings || {};
   const closeDate = /^\d{4}-\d{2}-\d{2}$/.test(s.closeDate || '') ? s.closeDate : '';
   return { cfg: { title, description: clip(b?.description, 200), number: num.digits!, intro: clip(b?.intro, 200), fields,
-    settings: { accent: ACCENTS.some((a: string[]) => a[0] === s.accent) ? s.accent : ACCENTS[0][0], tagSource: !!s.tagSource, saveResponses: !!s.saveResponses, closeDate } } };
+    settings: { accent: ACCENTS.some((a: string[]) => a[0] === s.accent) ? s.accent : ACCENTS[0][0], tagSource: !!s.tagSource, saveResponses: !!s.saveResponses, closeDate, style: s.style === 'form' ? 'form' : 'chat' } } };
 }
 const rowToCfg = (r: any): Cfg => ({ title: r.title, description: r.description || '', number: r.number, intro: r.message_intro || '', fields: JSON.parse(r.fields_json), settings: JSON.parse(r.settings_json) });
 

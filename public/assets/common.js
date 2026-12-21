@@ -84,6 +84,7 @@ const TYPES = [['text', 'Short answer'], ['long', 'Long answer'], ['select', 'Pi
 const SUGGEST = [['Name', 'text', true], ['Location', 'text', false], ['What do you need?', 'long', false]];
 export function mountEditor(root, { initial = CLEAN, full = false, submitLabel = 'Create link', onSubmit }) {
   let fields = initial.fields.map((f) => ({ ...f, type: f.type === 'choice' || f.type === 'select' ? 'select' : f.type === 'number' ? 'text' : f.type }));
+  let style = initial.settings?.style === 'form' ? 'form' : 'chat';
   const status = { slug: initial.slug || '', saveResponses: !!initial.settings?.saveResponses };
   const number = h('input', { class: 'input', id: 'num', type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0803 000 0000', value: initial.number ? `+${initial.number}` : '', 'aria-describedby': 'numhint' });
   const intro = h('textarea', { class: 'input', id: 'msg', maxlength: 200, placeholder: 'Hi! I saw your post and I\u2019d like to know more.', rows: 3 }); intro.value = initial.intro || '';
@@ -93,6 +94,8 @@ export function mountEditor(root, { initial = CLEAN, full = false, submitLabel =
   const titleIn = h('input', { class: 'input', id: 'title', maxlength: 60, placeholder: 'Chat with us', value: initial.title && initial.title !== 'Chat on WhatsApp' ? initial.title : '' });
   const save = h('input', { type: 'checkbox', checked: status.saveResponses });
   const qWrap = h('div', { class: 'stack gap-4', hidden: !fields.length });
+  const seg = h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'How people answer'), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'How people answer' },
+    [['chat', 'Chat', 'One question at a time'], ['form', 'Form', 'All questions on one page']].map(([v, t, d]) => h('label', { class: 'segopt' }, h('input', { type: 'radio', name: 'style', value: v, checked: style === v, onChange: () => { style = v; } }), h('span', {}, h('b', {}, t), h('small', {}, d))))));
   const errBox = h('div', { class: 'alert', role: 'alert', hidden: true });
   const btn = h('button', { class: 'btn btn--block', type: 'submit', style: 'min-height:54px;font-size:17px' }, submitLabel);
 
@@ -122,7 +125,7 @@ export function mountEditor(root, { initial = CLEAN, full = false, submitLabel =
     const list = ask.checked ? fields.map((f) => ({ ...f, label: f.label.trim() })) : [];
     for (const f of list) { if (!f.label) return fail('Every question needs some text, or remove it.'); if (FORBIDDEN.test(f.label)) return fail('Links cannot ask for passwords, PINs, OTPs, BVN, NIN or card details.'); if (f.type === 'select' && (f.options || []).length < 2) return fail(`Add at least two options to \u201C${f.label}\u201D.`); }
     const cfg = { title: titleIn.value.trim() || 'Chat on WhatsApp', description: '', number: n.digits, intro: intro.value.trim(), fields: list,
-      settings: { ...CLEAN.settings, saveResponses: !!list.length && save.checked }, slug: slugIn ? slugIn.value.trim().toLowerCase() : undefined };
+      settings: { ...CLEAN.settings, saveResponses: !!list.length && save.checked, style }, slug: slugIn ? slugIn.value.trim().toLowerCase() : undefined };
     btn.disabled = true; const old = btn.textContent; btn.textContent = 'Working\u2026';
     try { await onSubmit(cfg); } catch (er) { fail(er.message || 'Something went wrong. Try again.'); btn.disabled = false; btn.textContent = old; return; }
     btn.disabled = false; btn.textContent = old;
@@ -132,7 +135,7 @@ export function mountEditor(root, { initial = CLEAN, full = false, submitLabel =
     h('label', { class: 'switch' }, ask, h('span', { class: 'track' }), h('span', {}, h('b', {}, 'Ask a few questions first'), h('span', { class: 'd' }, 'Optional. Good for orders, bookings and sign-ups.'))),
     qWrap, errBox, btn);
   qWrap.append(h('div', { class: 'stack gap-4' },
-    full ? h('div', { class: 'field' }, h('label', { for: 'title' }, 'Page title'), titleIn) : null, qsEl, addRow,
+    seg, full ? h('div', { class: 'field' }, h('label', { for: 'title' }, 'Page title'), titleIn) : null, qsEl, addRow,
     full ? h('label', { class: 'chk' }, save, 'Save answers so I can see them here (deleted after 90 days)') : null));
   if (full) {
     form.insertBefore(h('div', { class: 'field' }, h('label', { for: 'slug' }, 'Link name'), h('div', { class: 'row gap-2' }, h('span', { class: 'muted' }, display(location.origin) + '/'), slugIn), h('p', { class: 'hint' }, '3 to 30 letters, numbers or hyphens. Leave it empty to keep the current one.')), form.firstChild);
